@@ -1,33 +1,36 @@
 const app = require('express')();
-const PORT = 7000;
+const PORT = 8654;
 
-
-
-app.get('/saudacao/:nome', (req, res) => {
+app.get("/imc", (req, res) => {
   try {
-    const nome = req.params.nome;
-    const hora = parseInt(req.query.hora);
+    const peso = parseFloat(req.query.peso);
+    const altura = parseFloat(req.query.altura);
 
-    if (isNaN(hora)) {
-      return res.status(400).send("Erro: A hora deve ser um número");
+    if (isNaN(peso) || isNaN(altura) ) {
+      return res.status(400).send("Erro: Peso e altura devem ser números .");
     }
 
-    let saudacao;
-    if (hora >= 6 && hora < 12) {
-      saudacao = "Bom dia";
-    } else if (hora >= 12 && hora < 18) {
-      saudacao = "Boa tarde";
+    const imc = peso / (altura * altura);
+    let categoria;
+
+    if (imc < 18.5) {
+      categoria = "Abaixo do peso";
+    } else if (imc >= 18.5 && imc < 25) {
+      categoria= "Peso normal";
+    } else if (imc >= 25 && imc < 30) {
+      categoria = "Sobrepeso";
     } else {
-      saudacao = "Boa noite";
+      categoria = "Obesidade";
     }
 
-    res.send(`Olá ${saudacao}, ${nome}!!!! Como você está?`);
+    res.send(`IMC: ${imc.toFixed(2)} - ${categoria}`);
   } catch (error) {
     res.status(500).send("Erro: Falha no servidor.");
   }
 });
+
 app.use((req, res) => {
-    res.status(404).send("Página não encontrada!")
+    res.status(404).send('Página não encontrada!')
 });
 
 app.listen(PORT, () => {
