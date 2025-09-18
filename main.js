@@ -1,37 +1,41 @@
 const app = require('express')();
-const PORT = 3555;
+const PORT = 5222;
 
-app.get('/calculadora', (req, res) => {
+app.get('/operacao/:tipo', (req, res) => {
     try {
-        const { operacao, numOne, numTwo } = req.query;
-        const n1 = parseFloat(numOne);
-        const n2 = parseFloat(numTwo);
+        const { tipo } = req.params;
+        const { numUno, numDos } = req.query;
+        const n1 = parseFloat(numUno);
+        const n2 = parseFloat(numDos);
 
         if (isNaN(n1) || isNaN(n2)) {
-            return res.status(400).send("Erro: Os números devem ser números válidos.");
+            return res.status(400).send("Erro: Insira números válidos.");
         }
 
         let resultado;
-
-
-        if (operacao === "soma") {
-            resultado = n1 + n2;
-        } else if (operacao === "subtracao") {
-            resultado = n1 - n2;
-        } else if (operacao === "multiplicacao") {
-            resultado = n1 * n2;
-        } else if (operacao === "divisao") {
-            if (n2 === 0) {
-                return res.status(400).send("Erro: Não é possível dividir por zero.");
-            }
-            resultado = n1 / n2;
-        } else {
-            return res.status(400).send("Erro: Operação inválida. Use soma, subtracao, multiplicacao ou divisao.");
+        switch (tipo) {
+            case 'soma':
+                resultado = n1 + n2;
+                break;
+            case 'subtracao':
+                resultado = n1 - n2;
+                break;
+            case 'multiplicacao':
+                resultado = n1 * n2;
+                break;
+            case 'divisao':
+                if (n2 === 0) {
+                    return res.status(400).send("Erro:  é impossível dividir por zero.");
+                }
+                resultado = n1 / n2;
+                break;
+            default:
+                return res.status(400).send("Erro: Tipo de operação inválido. ");
         }
 
-        res.send(`Resultado da ${operacao} é igual a ${resultado}`)
+        res.send(`Resultado da ${ tipo }: ${ resultado }`);
     } catch (error) {
-        res.send("Insira dois numeros de forma correta");
+        res.status(500).send("Erro: Falha no servidor.");
     }
 });
 
@@ -41,4 +45,4 @@ app.use((req, res) => {
 
 app.listen(PORT, () => {
     console.log(`servidor executando em localhost na porta: ${PORT}`);
-}); 
+});
